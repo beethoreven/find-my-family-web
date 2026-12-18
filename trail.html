@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <!-- 內容安全政策:說明見 index.html,三個 HTML 要一致。 -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src 'self'; worker-src 'self' blob:; connect-src 'self' https://router-backend-3hl2.onrender.com https://tiles.openfreemap.org https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>軌跡 - 你在哪兒</title>
+  <link rel="stylesheet" href="vendor/maplibre-gl/maplibre-gl.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="top">
+    <a class="title" href="index.html">你在哪兒</a>
+    <nav>
+      <a href="index.html">地圖</a>
+      <a href="trail.html" class="active">軌跡</a>
+      <a id="admin-link" href="admin.html" hidden>後台</a>
+    </nav>
+    <span class="grow"></span>
+    <span id="account" class="muted"></span>
+    <button id="sign-out" class="btn small" hidden>登出</button>
+  </header>
+
+  <section id="gate" class="gate">
+    <h1 id="gate-title">確認登入中…</h1>
+    <div id="gate-button"></div>
+    <p id="gate-note" class="muted"></p>
+  </section>
+
+  <main id="content" class="split" hidden>
+    <div id="map" class="map"></div>
+    <aside class="panel">
+      <label class="field">家人
+        <select id="member"></select>
+      </label>
+      <p id="summary" class="muted small"></p>
+      <div class="player">
+        <button id="play" class="btn primary">播放</button>
+        <span id="clock" class="clock">--:--</span>
+        <label class="small">速度
+          <select id="speed">
+            <option value="60">1 分鐘／秒</option>
+            <option value="300" selected>5 分鐘／秒</option>
+            <option value="900">15 分鐘／秒</option>
+            <option value="3600">1 小時／秒</option>
+          </select>
+        </label>
+      </div>
+      <input id="slider" type="range" step="1000" aria-label="時間軸">
+      <h2>停留的地方</h2>
+      <p class="muted small">停留 15 分鐘以上的地方。點一下跳到那裡。</p>
+      <ul id="stays" class="stays"></ul>
+    </aside>
+  </main>
+
+  <script type="module" src="js/trail.js"></script>
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <!-- 內容安全政策:說明見 index.html,三個 HTML 要一致。 -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src 'self'; worker-src 'self' blob:; connect-src 'self' https://router-backend-3hl2.onrender.com https://tiles.openfreemap.org https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>後台 - 你在哪兒</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="top">
+    <a class="title" href="index.html">你在哪兒</a>
+    <nav>
+      <a href="index.html">地圖</a>
+      <a href="trail.html">軌跡</a>
+      <a id="admin-link" href="admin.html" class="active" hidden>後台</a>
+    </nav>
+    <span class="grow"></span>
+    <span id="account" class="muted"></span>
+    <button id="sign-out" class="btn small" hidden>登出</button>
+  </header>
+
+  <section id="gate" class="gate">
+    <h1 id="gate-title">確認登入中…</h1>
+    <div id="gate-button"></div>
+    <p id="gate-note" class="muted"></p>
+  </section>
+
+  <main id="content" class="page" hidden>
+    <p id="flash" class="flash" hidden></p>
+    <nav class="tabs" id="tabs">
+      <button data-tab="members" class="active">家人名單</button>
+      <button data-tab="audit">操作紀錄</button>
+      <button data-tab="logins">登入紀錄</button>
+    </nav>
+
+    <section id="tab-members">
+      <form id="add" class="card add-form">
+        <h2>新增家人</h2>
+        <label class="field">Google 帳號的 email <input name="email" type="email" required autocomplete="off"></label>
+        <label class="field">名字 <input name="display_name" maxlength="20" required></label>
+        <label class="field">代表色 <input name="color" type="color" value="#e4572e"></label>
+        <label class="check"><input name="is_admin" type="checkbox"> 管理員</label>
+        <button class="btn primary">新增</button>
+      </form>
+      <div class="card table-wrap">
+        <table>
+          <thead><tr><th>名字</th><th>代表色</th><th>管理員</th><th>狀態</th><th>位置資料（筆）</th><th></th></tr></thead>
+          <tbody id="members"></tbody>
+        </table>
+        <p class="muted small">移出的家人立刻不能登入、不能看地圖，位置資料保留到管理員刪除為止。使用中的家人只保留 24 小時的位置。</p>
+      </div>
+    </section>
+
+    <section id="tab-audit" hidden>
+      <div class="card table-wrap">
+        <table>
+          <thead><tr><th>時間</th><th>管理員</th><th>動作</th><th>對象</th><th>結果</th></tr></thead>
+          <tbody id="audit"></tbody>
+        </table>
+        <p class="muted small">保留 180 天，不能修改或刪除。</p>
+      </div>
+    </section>
+
+    <section id="tab-logins" hidden>
+      <div class="card table-wrap">
+        <table>
+          <thead><tr><th>時間</th><th>Email</th><th>結果</th></tr></thead>
+          <tbody id="logins"></tbody>
+        </table>
+        <p class="muted small">最近 100 筆，保留 30 天。不記錄 IP。</p>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="js/admin.js"></script>
+</body>
+</html>

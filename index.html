@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <!-- 內容安全政策:只執行這個網站自己的 script 與 Google 登入元件。connect-src 只允許自己的後端、地圖圖磚與 Google 登入;
+       後端或圖磚換了主機要一起改(三個 HTML 都要)。地圖的 worker 是同一個網站的檔案(vendor/)。 -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src 'self'; worker-src 'self' blob:; connect-src 'self' https://router-backend-3hl2.onrender.com https://tiles.openfreemap.org https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>你在哪兒</title>
+  <link rel="stylesheet" href="vendor/maplibre-gl/maplibre-gl.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="top">
+    <a class="title" href="index.html">你在哪兒</a>
+    <nav>
+      <a href="index.html" class="active">地圖</a>
+      <a href="trail.html">軌跡</a>
+      <a id="admin-link" href="admin.html" hidden>後台</a>
+    </nav>
+    <span class="grow"></span>
+    <span id="account" class="muted"></span>
+    <button id="sign-out" class="btn small" hidden>登出</button>
+  </header>
+
+  <section id="gate" class="gate">
+    <h1 id="gate-title">確認登入中…</h1>
+    <div id="gate-button"></div>
+    <p id="gate-note" class="muted"></p>
+  </section>
+
+  <main id="content" class="split" hidden>
+    <div id="map" class="map"></div>
+    <aside class="panel">
+      <div class="row">
+        <h2 class="grow">家人</h2>
+        <button id="refresh" class="btn small">更新</button>
+      </div>
+      <ul id="people" class="people"></ul>
+      <p id="updated" class="muted small"></p>
+      <p id="report-status" class="muted small"></p>
+    </aside>
+  </main>
+
+  <script type="module" src="js/home.js"></script>
+</body>
+</html>
