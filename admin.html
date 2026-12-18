@@ -34,6 +34,7 @@
       <button data-tab="members" class="active">家人名單</button>
       <button data-tab="audit">操作紀錄</button>
       <button data-tab="logins">登入紀錄</button>
+      <button data-tab="versions">App 版本</button>
     </nav>
 
     <section id="tab-members">
@@ -62,6 +63,19 @@
         </table>
         <p class="muted small">保留 180 天，不能修改或刪除。</p>
       </div>
+    </section>
+
+    <section id="tab-versions" hidden>
+      <form id="version-form" class="card">
+        <h2>Android 強制更新</h2>
+        <p class="muted small">比「最低可用版本」舊的 App 會被擋住畫面，顯示下面的原因與更新按鈕；背景回報位置照常，家人在地圖上不會消失。
+          要解除就把版本調低（例如 0.0.0）。只在重大問題時使用。</p>
+        <p id="version-info" class="muted small"></p>
+        <label class="field">最低可用版本（x.y.z） <input name="min_version" required pattern="\d+\.\d+\.\d+"></label>
+        <label class="field">原因（會顯示在 App 上） <textarea name="force_reason" maxlength="300" rows="3"></textarea></label>
+        <label class="field">更新連結（留空就用 GitHub Release 的最新版頁面） <input name="update_url" type="url" placeholder=""></label>
+        <button class="btn primary">儲存</button>
+      </form>
     </section>
 
     <section id="tab-logins" hidden>

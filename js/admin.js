@@ -5,10 +5,12 @@ import { dateTimeText, el, mountShell } from "./shell.js";
 
 const $ = (id) => document.getElementById(id);
 
+const ANDROID = "android";
 const LOGIN_RESULTS = { ok: "成功", not_member: "不在名單", removed: "已移出", account_mismatch: "Google 帳號不符" };
 const ACTIONS = {
   add_member: "新增家人", update_member: "修改家人", delete_locations: "刪除位置資料",
   export_locations: "下載位置資料", list_members: "查看名單", audit_page: "查看操作紀錄", login_page: "查看登入紀錄",
+  update_app_version: "設定 App 版本", list_app_versions: "查看 App 版本",
 };
 
 function flash(text, isError = false) {
@@ -125,6 +127,31 @@ mountShell({
         el("td", { text: LOGIN_RESULTS[r.result] || r.result }))));
     }
 
+    async function loadVersions() {
+      const data = await call("GET", "/api/v1/admin/app-versions");
+      const row = data.platforms.find((p) => p.platform === ANDROID);
+      const f = $("version-form");
+      f.min_version.value = row.min_version;
+      f.force_reason.value = row.force_reason;
+      f.update_url.value = row.update_url;
+      f.update_url.placeholder = row.default_update_url;
+      const latest = data.latest_android ? `GitHub 上最新的版本：${data.latest_android}。` : "查不到 GitHub 上的最新版本。";
+      const by = row.updated_by ? `上次由 ${row.updated_by} 在 ${dateTimeText(row.updated_at_ms)} 修改。` : "";
+      $("version-info").textContent = latest + by;
+    }
+
+    $("version-form").onsubmit = (ev) => {
+      ev.preventDefault();
+      guarded(async () => {
+        const f = ev.target;
+        await call("PUT", `/api/v1/admin/app-versions/${ANDROID}`, {
+          min_version: f.min_version.value.trim(), force_reason: f.force_reason.value, update_url: f.update_url.value.trim(),
+        });
+        flash(`已儲存：${f.min_version.value.trim()} 以前的 Android App 會被要求更新`);
+        await loadVersions();
+      });
+    };
+
     $("add").onsubmit = (ev) => {
       ev.preventDefault();
       guarded(async () => {
@@ -138,7 +165,7 @@ mountShell({
       });
     };
 
-    const tabs = { members: loadMembers, audit: loadAudit, logins: loadLogins };
+    const tabs = { members: loadMembers, audit: loadAudit, logins: loadLogins, versions: loadVersions };
     function show(tab) {
       if (!tabs[tab]) tab = "members";
       for (const b of document.querySelectorAll("#tabs button")) b.classList.toggle("active", b.dataset.tab === tab);

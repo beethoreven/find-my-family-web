@@ -21,7 +21,7 @@
 |---|---|---|
 | `index.html` 地圖 | 家人 | 全家目前的位置（代表色＋名字，失去聯絡變灰）、在這裡待了多久、24 小時移動距離。每 60 秒更新，分頁在背景時暫停 |
 | `trail.html` 軌跡 | 家人 | 選一個人，看 24 小時的路線與停留 15 分鐘以上的地方；可以播放、暫停、調速度、拖時間軸 |
-| `admin.html` 後台 | 管理員 | 新增家人、改名字與代表色、設管理員、移出與恢復、下載或刪除已移出成員的位置資料、操作紀錄、登入紀錄 |
+| `admin.html` 後台 | 管理員 | 新增家人、改名字與代表色、設管理員、移出與恢復、下載或刪除已移出成員的位置資料、操作紀錄、登入紀錄、App 版本（強制更新的最低可用版本與原因） |
 
 ### 系統架構
 
@@ -140,7 +140,7 @@ A static website (HTML, CSS, native ES modules, no build step) on GitHub Pages. 
 |---|---|---|
 | `index.html` map | Family | Everyone's current position (colour + name, grey when lost), how long they've been there, distance moved in 24 hours. Refreshes every 60 seconds; paused while the tab is in the background |
 | `trail.html` trail | Family | Pick a person to see their 24-hour route and places stayed 15 minutes or more; play, pause, change speed, drag the timeline |
-| `admin.html` admin | Admins | Add family members, change names and colours, make admins, remove and restore, download or delete a removed member's positions, audit log, sign-in log |
+| `admin.html` admin | Admins | Add family members, change names and colours, make admins, remove and restore, download or delete a removed member's positions, audit log, sign-in log, app versions (the minimum version and reason for forced updates) |
 
 ### Architecture
 
