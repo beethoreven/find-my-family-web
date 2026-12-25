@@ -54,6 +54,10 @@ h2 { font-size: 17px; margin: 12px 0 8px; }
 .swatch { width: 14px; height: 14px; border-radius: 50%; flex: none; border: 2px solid #fff; box-shadow: 0 0 0 1px var(--line); }
 .person.lost .swatch { filter: grayscale(1); opacity: .6; }
 
+.sign-out-all { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); }
+.sign-out-all p { margin: 6px 0 0; }
+.error-text { color: var(--danger); }
+
 /* 地圖上的家人:代表色的圓點加名字;失去聯絡時變灰。 */
 .person-marker { display: flex; flex-direction: column; align-items: center; pointer-events: none; }
 .person-label { background: var(--person-color); color: #fff; font-size: 13px; font-weight: 600; padding: 2px 8px; border-radius: 10px; white-space: nowrap; box-shadow: 0 1px 3px rgba(0,0,0,.35); text-shadow: 0 0 2px rgba(0,0,0,.4); order: -1; margin-bottom: 3px; }
@@ -85,5 +89,6 @@ table { border-collapse: collapse; width: 100%; font-size: 14px; }
 th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
 tr.removed td { color: var(--muted); }
 .actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.actions .note { flex-basis: 100%; }
 .flash { padding: 10px 14px; border-radius: 8px; background: #e7f5ea; color: #1b5e20; }
 .flash.error { background: #fdecea; color: var(--danger); }

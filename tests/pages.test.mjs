@@ -22,6 +22,15 @@ test("connect-src covers the configured backend and map tiles and nothing else",
     ["'self'", apiOrigin, tilesOrigin, "https://accounts.google.com/gsi/"].sort());
 });
 
+test("both sign-out-everywhere buttons say that the phone stops reporting", () => {
+  const page = read("index.html");
+  const beside = page.slice(page.indexOf('id="sign-out-all"'), page.indexOf('id="sign-out-all-error"'));
+  assert.match(beside, /停止回報位置，重新登入後才會恢復/);
+  const row = read("js/admin.js").split("function memberRow")[1].split("mountShell(")[0];
+  assert.match(row, /登出他的所有裝置/);
+  assert.match(row, /note", text: "[^"]*停止回報位置，重新登入後才恢復/);
+});
+
 test("no inline scripts and no innerHTML", () => {
   for (const p of PAGES) assert.ok(!/<script(?![^>]*\bsrc=)[^>]*>/.test(read(p)), p);
   for (const f of ["api.js", "auth.js", "shell.js", "map.js", "home.js", "trail.js", "admin.js", "reporter.js", "geo.js"]) {

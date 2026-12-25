@@ -21,7 +21,7 @@
 |---|---|---|
 | `index.html` 地圖 | 家人 | 全家目前的位置（代表色＋名字，失去聯絡變灰）、在這裡待了多久、24 小時移動距離。每 60 秒更新，分頁在背景時暫停 |
 | `trail.html` 軌跡 | 家人 | 選一個人，看 24 小時的路線與停留 15 分鐘以上的地方；可以播放、暫停、調速度、拖時間軸 |
-| `admin.html` 後台 | 管理員 | 新增家人、改名字與代表色、設管理員、移出與恢復、下載或刪除已移出成員的位置資料、操作紀錄、登入紀錄、App 版本（強制更新的最低可用版本與原因） |
+| `admin.html` 後台 | 管理員 | 新增家人、改名字與代表色、設管理員、移出與恢復、登出某個人的所有裝置、下載或刪除已移出成員的位置資料、操作紀錄、登入紀錄、App 版本（強制更新的最低可用版本與原因） |
 
 ### 系統架構
 
@@ -39,6 +39,8 @@ find-my-family/                meta repo
 ### 登入：撐過重新整理與關掉瀏覽器
 
 Google 登入只用一次，馬上向後端換成我們自己的通行證，存在這個瀏覽器的 `localStorage`。打開頁面時只看這張通行證，不請 Google 自動登入。後端暫時連不上（正在喚醒、503）時不算登出，保持「確認中」並每 5 秒再問一次；只有後端說通行證無效（401）才清掉通行證，不在名單上（403）時保留，因為重新登入也沒用。登入狀態用單一變數表示（確認中、未登入、已登入、被拒絕），不用好幾個布林值拼。
+
+「登出」只清掉這個瀏覽器的通行證。手機掉了、或在別人的電腦登入過時，用地圖頁的「登出所有裝置」：到那時為止發給這個帳號的通行證全部失效；管理員也能在後台替家人按。手機會跟著登出並停止回報位置，重新登入後才恢復，所以按鈕旁邊都寫明這件事。
 
 ### 安全
 
@@ -140,7 +142,7 @@ A static website (HTML, CSS, native ES modules, no build step) on GitHub Pages. 
 |---|---|---|
 | `index.html` map | Family | Everyone's current position (colour + name, grey when lost), how long they've been there, distance moved in 24 hours. Refreshes every 60 seconds; paused while the tab is in the background |
 | `trail.html` trail | Family | Pick a person to see their 24-hour route and places stayed 15 minutes or more; play, pause, change speed, drag the timeline |
-| `admin.html` admin | Admins | Add family members, change names and colours, make admins, remove and restore, download or delete a removed member's positions, audit log, sign-in log, app versions (the minimum version and reason for forced updates) |
+| `admin.html` admin | Admins | Add family members, change names and colours, make admins, remove and restore, sign out all of one person's devices, download or delete a removed member's positions, audit log, sign-in log, app versions (the minimum version and reason for forced updates) |
 
 ### Architecture
 
@@ -158,6 +160,8 @@ While open, the website reports its own position by the same rules as the app (s
 ### Sign-in: surviving reloads and closing the browser
 
 Google sign-in is used once and immediately exchanged with the backend for our own pass, kept in this browser's `localStorage`. Opening a page only looks at that pass; it never asks Google for automatic sign-in. If the backend can't be reached (waking up, 503), that isn't a sign-out: the page stays "checking" and asks again every 5 seconds. Only an invalid pass (401) clears it; not being on the list (403) keeps it, since signing in again wouldn't help. Sign-in state is one variable (checking, signed out, signed in, refused), not several booleans pieced together.
+
+"登出" (sign out) only clears this browser's pass. For a lost phone, or a sign-in left on someone else's computer, there is "登出所有裝置" (sign out of all devices) on the map page: every pass issued to the account until then stops working. An admin can do the same for a family member in the admin console. The phone is signed out too and stops reporting until its owner signs in again, which is stated next to both buttons.
 
 ### Security
 

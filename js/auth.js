@@ -59,6 +59,16 @@ export function signOut() {
   set("signed_out");
 }
 
+// 登出這個帳號的所有裝置,包含這個瀏覽器。失敗時丟出例外,登入狀態不變;通行證已經無效(401)就等於登出了。
+export async function signOutEverywhere() {
+  try {
+    await call("POST", "/api/v1/session/revoke-all");
+  } catch (e) {
+    if (!(e instanceof ApiError && e.status === 401)) throw e;
+  }
+  signOut();
+}
+
 // Google 登入元件由這裡載入,不在 HTML 裡用 onload 這類屬性:內容安全政策不允許行內的 script。
 export function renderSignInButton(container) {
   if (!CONFIG.googleClientId) {

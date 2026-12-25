@@ -51,7 +51,7 @@
           <thead><tr><th>名字</th><th>代表色</th><th>管理員</th><th>狀態</th><th>位置資料（筆）</th><th></th></tr></thead>
           <tbody id="members"></tbody>
         </table>
-        <p class="muted small">移出的家人立刻不能登入、不能看地圖，位置資料保留到管理員刪除為止。使用中的家人只保留 24 小時的位置。</p>
+        <p class="muted small">移出的家人立刻登出、不能看地圖，位置資料保留到管理員刪除為止；恢復之後要重新登入。使用中的家人只保留 24 小時的位置。</p>
       </div>
     </section>
 
@@ -73,7 +73,7 @@
         <p id="version-info" class="muted small"></p>
         <label class="field">最低可用版本（x.y.z） <input name="min_version" required pattern="\d+\.\d+\.\d+"></label>
         <label class="field">原因（會顯示在 App 上） <textarea name="force_reason" maxlength="300" rows="3"></textarea></label>
-        <label class="field">更新連結（留空就用 GitHub Release 的最新版頁面） <input name="update_url" type="url" placeholder=""></label>
+        <label class="field">更新連結（留空就用最新版的頁面；只能填這個 App 的 GitHub Release 頁面） <input name="update_url" type="url" placeholder=""></label>
         <button class="btn primary">儲存</button>
       </form>
     </section>

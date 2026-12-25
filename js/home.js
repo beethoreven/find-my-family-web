@@ -1,5 +1,6 @@
 // 首頁:全家的地圖。每 60 秒更新一次;分頁在背景時暫停,回到前景立刻更新。
 import { call } from "./api.js";
+import { signOutEverywhere } from "./auth.js";
 import { createMap, lngLatBounds, personMarker } from "./map.js";
 import { startReporting } from "./reporter.js";
 import { distanceText, el, minutesText, mountShell } from "./shell.js";
@@ -84,6 +85,17 @@ mountShell({
       else clearTimeout(timer);
     });
     $("refresh").onclick = refresh;
+    $("sign-out-all").onclick = async () => {
+      if (!confirm("登出你的所有裝置？\n\n包含這個瀏覽器和你的手機。手機會停止回報位置，家人看到的位置不會再更新，直到你在手機上重新登入。")) return;
+      const box = $("sign-out-all-error");
+      box.hidden = true;
+      try {
+        await signOutEverywhere();
+      } catch (e) {
+        box.textContent = "沒有登出：" + e.message;
+        box.hidden = false;
+      }
+    };
     refresh();
     startReporting(me.config, (text) => { $("report-status").textContent = text; });
   },

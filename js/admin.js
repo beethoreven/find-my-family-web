@@ -1,6 +1,7 @@
 // 後台(只有管理員):家人名單、移出成員的資料、操作紀錄與登入紀錄。
 // 這一頁的限制只是畫面;真正擋人的是後端每一支管理員 API 的權限檢查。
 import { call } from "./api.js";
+import { signOut } from "./auth.js";
 import { dateTimeText, el, mountShell } from "./shell.js";
 
 const $ = (id) => document.getElementById(id);
@@ -9,7 +10,7 @@ const ANDROID = "android";
 const LOGIN_RESULTS = { ok: "成功", not_member: "不在名單", removed: "已移出", account_mismatch: "Google 帳號不符" };
 const ACTIONS = {
   add_member: "新增家人", update_member: "修改家人", delete_locations: "刪除位置資料",
-  export_locations: "下載位置資料", list_members: "查看名單", audit_page: "查看操作紀錄", login_page: "查看登入紀錄",
+  revoke_member_passes: "登出所有裝置", export_locations: "下載位置資料", list_members: "查看名單", audit_page: "查看操作紀錄", login_page: "查看登入紀錄",
   update_app_version: "設定 App 版本", list_app_versions: "查看 App 版本",
 };
 
@@ -36,7 +37,7 @@ function download(filename, data) {
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
 }
 
-function memberRow(m, reload) {
+function memberRow(m, me, reload) {
   const name = el("input", { value: m.display_name, maxlength: "20", "aria-label": "名字" });
   const color = el("input", { type: "color", value: m.color, "aria-label": "代表色" });
   const admin = el("input", { type: "checkbox", "aria-label": "管理員" });
@@ -56,7 +57,7 @@ function memberRow(m, reload) {
     if (!m.is_first_admin) {
       const remove = el("button", { class: "btn small danger", text: "移出" });
       remove.onclick = () => guarded(async () => {
-        if (!confirm(`把「${m.display_name}」移出家人名單？\n\n他會立刻不能登入、不能看地圖。他的位置資料會保留，之後由管理員決定是否刪除。`)) return;
+        if (!confirm(`把「${m.display_name}」移出家人名單？\n\n他的所有裝置會立刻登出，不能登入、不能看地圖。他的位置資料會保留，之後由管理員決定是否刪除。`)) return;
         await call("PATCH", `/api/v1/admin/members/${m.id}`, { status: "removed" });
         flash(`已移出 ${m.display_name}`);
         await reload();
@@ -67,10 +68,20 @@ function memberRow(m, reload) {
     const restore = el("button", { class: "btn small", text: "恢復" });
     restore.onclick = () => guarded(async () => {
       await call("PATCH", `/api/v1/admin/members/${m.id}`, { status: "active" });
-      flash(`已恢復 ${m.display_name}`);
+      flash(`已恢復 ${m.display_name}。他要重新登入才能使用。`);
       await reload();
     });
     actions.append(restore);
+  }
+  if (m.status === "active" && m.signed_in_before) {
+    const revoke = el("button", { class: "btn small danger", text: "登出他的所有裝置" });
+    revoke.onclick = () => guarded(async () => {
+      if (!confirm(`登出「${m.display_name}」的所有裝置？\n\n手機掉了時使用。他的手機會停止回報位置，地圖上的位置不會再更新，直到他重新登入。`)) return;
+      await call("POST", `/api/v1/admin/members/${m.id}/revoke-passes`);
+      if (m.id === me.id) return signOut(); // 登出的是自己:這個瀏覽器的通行證也失效了
+      flash(`已登出 ${m.display_name} 的所有裝置。請他重新登入，手機才會繼續回報位置。`);
+    });
+    actions.append(revoke);
   }
   const exportBtn = el("button", { class: "btn small", text: "下載位置資料" });
   exportBtn.onclick = () => guarded(async () => {
@@ -90,6 +101,10 @@ function memberRow(m, reload) {
     actions.append(del);
   }
 
+  if (m.status === "active" && m.signed_in_before) {
+    actions.append(el("div", { class: "muted small note", text: "登出所有裝置後，他的手機會停止回報位置，重新登入後才恢復。" }));
+  }
+
   const status = m.status === "active"
     ? (m.signed_in_before ? "使用中" : "還沒登入過")
     : `已移出（${dateTimeText(m.removed_at_ms)}）`;
@@ -104,10 +119,10 @@ function memberRow(m, reload) {
 
 mountShell({
   adminOnly: true,
-  onReady() {
+  onReady(me) {
     async function loadMembers() {
       const data = await call("GET", "/api/v1/admin/members");
-      $("members").replaceChildren(...data.members.map((m) => memberRow(m, loadMembers)));
+      $("members").replaceChildren(...data.members.map((m) => memberRow(m, me, loadMembers)));
     }
 
     async function loadAudit() {
